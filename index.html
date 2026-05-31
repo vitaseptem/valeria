@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Valeria, do seu Davi</title>
+    <style>
+        :root {
+            --glass-bg: rgba(20, 25, 45, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --text-main: #f0f4f8;
+            --text-gold: #e8d08d;
+            --text-dim: #a0aec0;
+            --neon-blue: #4facfe;
+            --neon-purple: #a18cd1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #05050a;
+            color: var(--text-main);
+        }
+
+        /* Canvas Background */
+        #cosmic-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            display: block;
+        }
+
+        /* Main Layout */
+        .wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Glassmorphism Book */
+        .book-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 80vh;
+            max-height: 700px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7),
+                        inset 0 0 20px rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            padding: 40px;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        /* Top Bar: Music & Clock */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .music-visualizer {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 20px;
+        }
+
+        .bar {
+            width: 3px;
+            background: linear-gradient(to top, var(--neon-purple), var(--neon-blue));
+            border-radius: 3px;
+            animation: cosmic-rhythm 1.5s ease-in-out infinite alternate;
+        }
+
+        .bar:nth-child(1) { height: 40%; animation-delay: 0.1s; }
+        .bar:nth-child(2) { height: 80%; animation-delay: 0.3s; }
+        .bar:nth-child(3) { height: 50%; animation-delay: 0.0s; }
+        .bar:nth-child(4) { height: 100%; animation-delay: 0.4s; }
+        .bar:nth-child(5) { height: 60%; animation-delay: 0.2s; }
+
+        @keyframes cosmic-rhythm {
+            0% { transform: scaleY(0.3); }
+            100% { transform: scaleY(1); }
+        }
+
+        .clock {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .page-title {
+            font-size: 1.2rem;
+            color: var(--text-gold);
+            margin-bottom: 25px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 400;
+            opacity: 0.8;
+        }
+
+        .page-text {
+            font-size: 1.35rem;
+            line-height: 1.8;
+            color: var(--text-main);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            font-weight: 300;
+            max-width: 90%;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        /* Transitions */
+        .fade-out {
+            opacity: 0;
+            transform: translateY(-10px) scale(0.98);
+            filter: blur(4px);
+        }
+
+        .fade-in {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+
+        /* Footer Controls */
+        .bottom-bar {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .progress-wrapper {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--neon-purple), var(--neon-blue), var(--text-gold));
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 15px rgba(79, 172, 254, 0.4);
+            transform: translateY(-2px);
+            color: var(--text-gold);
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .page-indicator {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+        }
+
+        /* Absolute Footer */
+        .absolute-footer {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 2px;
+            z-index: 1;
+        }
+
+        /* Interactive Particles */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.8);
+            animation: particle-fade 1s ease-out forwards;
+            z-index: 10;
+        }
+
+        @keyframes particle-fade {
+            0% { transform: scale(1) translateY(0); opacity: 1; }
+            100% { transform: scale(0) translateY(-50px); opacity: 0; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .book-container {
+                height: 85vh;
+                padding: 25px 20px;
+            }
+            .page-text {
+                font-size: 1.1rem;
+            }
+            .btn {
+                padding: 10px 16px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Space Background -->
+    <canvas id="cosmic-canvas"></canvas>
+
+    <div class="wrapper">
+        <div class="book-container" id="book">
+            
+            <!-- Header -->
+            <div class="top-bar">
+                <div class="music-visualizer" title="Nossa sintonia">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+                <div class="clock" id="cosmic-clock">Tempo no universo: 00:00:00</div>
+            </div>
+
+            <!-- Content -->
+            <div class="content-area">
+                <h2 class="page-title" id="title">Carregando...</h2>
+                <div class="page-text fade-in" id="content">O universo está se alinhando para nós...</div>
+            </div>
+
+            <!-- Footer / Controls -->
+            <div class="bottom-bar">
+                <div class="progress-wrapper">
+                    <div class="progress-fill" id="progress"></div>
+                </div>
+                <div class="controls">
+                    <button class="btn" id="btn-prev" disabled>&#8592; Voltar</button>
+                    <span class="page-indicator" id="indicator">1 / 50</span>
+                    <button class="btn" id="btn-next">Avançar &#8594;</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="absolute-footer">
+        Davi ❤️ Valeria — escrito entre estrelas
+    </div>
+
+    <script>
+        /* ==========================================
+           DADOS: AS 50 DECLARAÇÕES (LIVRO)
+           ========================================== */
+        const declarations = [
+            {
+                title: "Declaração 1: O Início do Cosmos",
+                text: "Antes de te conhecer, meu universo era um vasto espaço em silêncio. Faltava a gravidade de um propósito, a luz de uma estrela guia. Quando nossos caminhos se cruzaram, não foi apenas um acaso, foi como o nascimento de uma nova galáxia. Você trouxe cores que eu nem sabia que existiam, e de repente, tudo fez um sentido absoluto, Valeria."
+            },
+            {
+                title: "Declaração 2: A Gravidade do Seu Sorriso",
+                text: "Existe uma força invisível no seu sorriso. Sempre que você sorri, o tempo ao meu redor desacelera. É uma atração magnética, suave e inevitável. Eu poderia passar a eternidade apenas orbitando essa alegria, encontrando nela a paz que o resto do mundo insiste em me negar. Seu sorriso é meu porto seguro."
+            },
+            {
+                title: "Declaração 3: Constelações Pessoais",
+                text: "Dizem que as constelações são apenas estrelas distantes ligadas pela imaginação humana. Para mim, cada traço seu, cada pequeno detalhe da sua personalidade, forma a constelação mais bonita do meu céu particular. Eu passo meus dias mapeando seus gostos, seus sonhos e seus medos, apenas para ter certeza de que nunca vou me perder."
+            },
+            {
+                title: "Declaração 4: O Refúgio do Abraço",
+                text: "No espaço, não existe som ou calor, mas dentro do seu abraço, eu encontro tudo o que preciso para sobreviver. É um casulo onde a ansiedade desaparece e apenas a certeza de nós dois permanece. Quando te abraço, Valeria, eu sei que estou exatamente onde o universo planejou que eu estivesse."
+            },
+            {
+                title: "Declaração 5: Nosso Mapa do Destino",
+                text: "Eu não costumava acreditar em destino até perceber quantas pequenas coisas tiveram que dar certo para que eu te encontrasse. Se uma estrela tivesse brilhado diferente, se um segundo tivesse atrasado... Mas tudo se alinhou perfeitamente. Nós fomos escritos nas estrelas muito antes de sabermos os nossos próprios nomes."
+            },
+            {
+                title: "Declaração 6: O Tempo Desconstruído",
+                text: "Ao seu lado, o tempo não é uma linha reta, é um sentimento. Minutos parecem segundos quando estamos rindo, e segundos parecem eras quando estou esperando para te ver de novo. Você não apenas preenche o meu tempo, Valeria, você dá significado a cada batida do relógio da minha vida."
+            },
+            {
+                title: "Declaração 7: Construindo o Futuro",
+                text: "Olhar para o futuro não me causa mais ansiedade, porque agora você está lá. Cada plano que faço, cada sonho que ouso sonhar, tem o seu rosto nele. Nós estamos construindo um império de carinho, respeito e amor que nem mesmo as tempestades mais fortes da vida poderão derrubar."
+            },
+            {
+                title: "Declaração 8: A Luz na Nebulosa",
+                text: "Houve dias em que minha mente parecia uma nebulosa escura e confusa. Mas você, com sua paciência infinita e amor genuíno, foi a luz que dissipou as sombras. Você me ensinou a ver a beleza nas minhas próprias imperfeições. Amar você me fez alguém melhor, alguém que se orgulha de quem é ao seu lado."
+            },
+            {
+                title: "Declaração 9: Pequenos Momentos, Grande Infinito",
+                text: "Não são apenas as grandes viagens ou os grandes eventos que me fazem te amar mais. É o jeito que você toma café, o som da sua respiração enquanto dorme, a forma como você olha para as coisas simples. Nesses pequenos momentos, eu encontro um amor maior do que qualquer universo observável."
+            },
+            {
+                title: "Declaração 10: Companheirismo Estelar",
+                text: "Mais do que minha paixão, você é minha parceira para a vida toda. Eu sei que podemos enfrentar qualquer buraco negro, qualquer desafio que surgir, porque não estamos lutando sozinhos. Nossa amizade é a fundação de ferro sobre a qual o nosso romance cósmico foi construído."
+            },
+            {
+                title: "Declaração 11: A Sinfonia de Nós Dois",
+                text: "Nossas vidas juntas soam como uma música que eu esperei a vida inteira para ouvir. Uma melodia que acalma a alma e acelera o coração ao mesmo tempo. Cada conversa nossa, cada silêncio compartilhado, é uma nota perfeita nessa sinfonia que continuaremos compondo até o fim dos tempos."
+            },
+            {
+                title: "Declaração 12: Envelhecer Juntos",
+                text: "Eu sonho com o dia em que nossos cabelos estarão brancos como a Via Láctea, e nossos rostos terão as marcas de milhares de risadas compartilhadas. O corpo envelhece, o tempo passa, mas eu sei que minha alma sempre olhará para a sua com a mesma admiração intensa de hoje."
+            },
+            {
+                title: "Declaração 13: O Brilho da Sua Alma",
+                text: "A beleza externa atrai os olhos, mas foi a beleza da sua alma que capturou meu espírito. Você tem uma bondade que irradia, uma empatia que ilumina até as noites mais escuras. Valeria, você é a prova viva de que a verdadeira magia reside dentro das pessoas."
+            },
+            {
+                title: "Declaração 14: Viagens Além do Horizonte",
+                text: "Quero viajar o mundo com você, segurar sua mão em cidades desconhecidas e descobrir novas paisagens. Mas, honestamente? A maior e mais fascinante jornada da minha vida tem sido descobrir as profundezas do seu coração. Cada dia é uma nova exploração do nosso amor."
+            },
+            {
+                title: "Declaração 15: O Fio Invisível",
+                text: "Existe uma lenda sobre um fio invisível que conecta aqueles que estão destinados a se encontrar. Eu não apenas acredito nisso, eu sinto esse fio pulsando no meu peito a cada segundo. Ele me puxa em sua direção, me lembrando que, não importa a distância, pertencemos um ao outro."
+            },
+            {
+                title: "Declaração 16: Meu Ponto de Equilíbrio",
+                text: "Quando o mundo gira rápido demais e o caos tenta me engolir, você é minha âncora. Sua voz suave é o centro de gravidade que me mantém com os pés no chão. Você equilibra minhas tempestades com sua calmaria, completando exatamente o que faltava em mim."
+            },
+            {
+                title: "Declaração 17: O Espelho das Nossas Almas",
+                text: "Quando olho no fundo dos seus olhos, eu não vejo apenas você. Eu vejo o melhor de mim refletido de volta. Você me inspira a superar meus limites, a amar sem reservas e a acreditar que, juntos, somos imbatíveis. Você é o espelho onde encontro a minha melhor versão."
+            },
+            {
+                title: "Declaração 18: Promessa de Uma Vida",
+                text: "Eu prometo te amar não apenas nos dias ensolarados, mas ser o seu abrigo nas noites frias de tempestade. Prometo escolher você todos os dias, de novo e de novo. O amor não é apenas um sentimento, é uma decisão diária, e minha decisão eternamente será você."
+            },
+            {
+                title: "Declaração 19: Além da Compreensão",
+                text: "Os cientistas tentam medir a vastidão do universo, os limites do espaço. Eles nunca conseguirão medir a profundidade do que sinto por você. É algo que transcende a lógica, os números e a razão. É puro, é absoluto, e pertence inteiramente a você, minha futura esposa."
+            },
+            {
+                title: "Declaração 20: A Primeira Vez",
+                text: "Eu ainda lembro com perfeição da primeira vez que te vi. O mundo ao redor pareceu perder o foco, e a única coisa nítida era você. Aquele momento foi a faísca que acendeu todas as estrelas do meu céu. Desde então, meu coração só sabe bater o seu nome."
+            },
+            {
+                title: "Declaração 21: Nossa Própria Órbita",
+                text: "Nós criamos um mundo só nosso. Uma órbita exclusiva onde nossas piadas internas, nossos segredos e nossos sonhos flutuam em segurança. Nesse nosso microcosmo, não há julgamentos, apenas a liberdade pura de sermos quem realmente somos, amparados pelo amor um do outro."
+            },
+            {
+                title: "Declaração 22: Saudade que Ensina",
+                text: "Até a saudade que sinto quando não estamos juntos tem o seu valor. Ela me ensina o quanto sua presença é vital para mim. A saudade é a prova matemática de que minha vida é incompleta sem o seu toque, sem a sua voz e sem a sua energia."
+            },
+            {
+                title: "Declaração 23: O Melhor Lar",
+                text: "Sempre pensei em 'lar' como um lugar físico, paredes e um telhado. Você mudou essa definição para mim. Valeria, o meu lar não é um endereço em um mapa; o meu lar é onde quer que você esteja. Seus braços são a minha casa definitiva."
+            },
+            {
+                title: "Declaração 24: A Força da Vulnerabilidade",
+                text: "Foi preciso coragem para desarmar meus escudos e te deixar entrar. Mas você recebeu meu coração com tanta delicadeza que todo medo desapareceu. Com você, eu aprendi que ser vulnerável não é uma fraqueza, é o nível mais profundo de confiança e conexão."
+            },
+            {
+                title: "Declaração 25: Metade da Jornada",
+                text: "Chegamos à página 25 deste livro, mas é apenas o começo da nossa história. Se essas palavras representam um milésimo do que sinto, a vida toda não será suficiente para te demonstrar o resto. Cada dia ao seu lado é uma página em branco que mal posso esperar para preencher."
+            },
+            {
+                title: "Declaração 26: A Luz Que Me Guia",
+                text: "Assim como as antigas tripulações usavam as estrelas para navegar nos oceanos escuros, eu uso o seu amor para guiar minhas escolhas e meus caminhos. Você é a minha estrela polar. Enquanto eu tiver o seu brilho para me guiar, saberei que não estou perdido."
+            },
+            {
+                title: "Declaração 27: Silêncios Confortáveis",
+                text: "Eu sei que o nosso amor é verdadeiro porque não precisamos de palavras o tempo todo para preencher o ar. Nossos silêncios são tão confortáveis quanto nossas conversas mais profundas. Só de estarmos sentados no mesmo ambiente, compartilhando a mesma atmosfera, eu já me sinto completo."
+            },
+            {
+                title: "Declaração 28: A Arte de Você",
+                text: "Se o universo é uma obra de arte, você é a obra-prima mais detalhada e perfeita que o criador já pintou. A curvatura do seu rosto, a forma como você expressa alegria, tudo em você exala uma beleza artística que eu poderia admirar eternamente sem me cansar."
+            },
+            {
+                title: "Declaração 29: Sonhos Compartilhados",
+                text: "Meus sonhos individuais perderam o sentido. Agora, eu só consigo sonhar no plural. Nosso futuro apartamento, nosso cachorro, nossas manhãs de domingo assistindo séries debaixo das cobertas. Tudo o que eu quero do universo é que esses sonhos, ao seu lado, se tornem a nossa doce rotina."
+            },
+            {
+                title: "Declaração 30: Minha Maior Certeza",
+                text: "Nesta vida cheia de dúvidas e incertezas, onde tudo muda em um piscar de olhos, você é a minha única constante. Você é a rocha sólida no meio do mar agitado. Eu não sei o que o amanhã trará, mas tenho a certeza absoluta de que quero enfrentá-lo de mãos dadas com você."
+            },
+            {
+                title: "Declaração 31: A Química do Amor",
+                text: "Eles dizem que o amor é apenas química no cérebro. Mas o que acontece entre nós desafia qualquer fórmula. É uma alquimia espiritual. Quando nossos corpos se tocam, sinto uma transferência de energia pura, uma fusão de duas almas que sempre pertenceram à mesma matéria estelar."
+            },
+            {
+                title: "Declaração 32: Risadas que Curam",
+                text: "Sua risada é o som mais bonito do cosmos. Ela tem o poder de curar qualquer dia ruim, de apagar frustrações e de me fazer lembrar que a vida é incrivelmente maravilhosa quando não nos levamos tão a sério. Fazer você rir é minha missão diária favorita."
+            },
+            {
+                title: "Declaração 33: A Magia da Rotina",
+                text: "As pessoas têm medo da rotina, mas a ideia de ter uma rotina com você me enche de alegria. Quero a normalidade de te dar um beijo antes de sair para o trabalho, a paz de cozinhar juntos à noite, a magia contida no cotidiano de um amor maduro e verdadeiro."
+            },
+            {
+                title: "Declaração 34: Insubstituível",
+                text: "Em todo o infinito de galáxias e mundos possíveis, não há uma única versão da realidade onde eu seria feliz sem você. Você é absolutamente insubstituível na minha vida. O espaço que você ocupa no meu coração tem o seu formato exato, Valeria."
+            },
+            {
+                title: "Declaração 35: Um Amor de Outras Vidas",
+                text: "Às vezes, a sensação de pertencimento é tão forte que eu chego a pensar que já nos amamos em outras vidas. É um reconhecimento imediato, um 'olá' que soou como um 'bem-vinda de volta'. Nossas almas se conhecem e se amam há muito mais tempo do que nossa memória alcança."
+            },
+            {
+                title: "Declaração 36: A Paciência do Tempo",
+                text: "Eu esperei a minha vida inteira para encontrar alguém como você. Se eu soubesse que seria você no final, eu teria suportado cada dor do passado com um sorriso. O tempo demorou para nos juntar, mas ele foi cirúrgico e perfeito ao nos colocar no mesmo caminho na hora certa."
+            },
+            {
+                title: "Declaração 37: Efeito Borboleta",
+                text: "Uma simples conversa, um simples olhar, e todo o curso da minha vida mudou. O efeito borboleta do nosso primeiro contato causou um furacão de sentimentos bons dentro de mim. O universo inteiro se reescreveu naquele momento para abrir espaço para o nosso 'nós'."
+            },
+            {
+                title: "Declaração 38: Sua Resiliência",
+                text: "Eu admiro profundamente a sua força. A maneira como você enfrenta a vida, com garra e sem perder a doçura, me deixa maravilhado. Você é uma guerreira das estrelas, e ter o privilégio de ser o homem que caminha ao lado dessa mulher incrível é minha maior honra."
+            },
+            {
+                title: "Declaração 39: Nossa Linguagem",
+                text: "Nós desenvolvemos uma linguagem que ninguém mais entende. Um olhar do outro lado da sala que diz tudo, um aperto de mão sutil, um tom de voz que acalma. Essa conexão silenciosa e profunda é a prova de que nossas almas conversam sem precisar de nenhum som."
+            },
+            {
+                title: "Declaração 40: Admirador Número Um",
+                text: "Eu serei eternamente o seu maior fã. Vou aplaudir suas vitórias como se fossem minhas, vou secar suas lágrimas e te incentivar quando as coisas ficarem difíceis. Quero ser o vento que impulsiona as suas asas para que você possa voar cada vez mais alto."
+            },
+            {
+                title: "Declaração 41: O Gosto da Felicidade",
+                text: "Se a felicidade tivesse um gosto, seria o sabor dos seus beijos. Se tivesse um cheiro, seria o perfume do seu pescoço. Você materializou sentimentos abstratos para mim. Graças a você, Valeria, a felicidade deixou de ser uma ideia distante e passou a morar comigo."
+            },
+            {
+                title: "Declaração 42: Sem Filtros",
+                text: "Eu amo você inteira, com suas imperfeições, seus medos e suas falhas. Não quero a versão editada para os outros, quero você crua, real e autêntica. Porque é exatamente essa essência maravilhosa que faz de você a mulher mais apaixonante que já pisou nesta Terra."
+            },
+            {
+                title: "Declaração 43: A Promessa da Minha Lealdade",
+                text: "Nesta vasta escuridão espacial, minha lealdade a você brilha mais forte que qualquer supernova. Eu juro te proteger, te honrar e te colocar acima de tudo. Meu compromisso com nós dois é inquebrável, selado com a poeira das estrelas e com cada batida do meu coração."
+            },
+            {
+                title: "Declaração 44: Uma História Sem Fim",
+                text: "Muitos livros terminam quando o casal finalmente fica junto, mas a nossa história de amor é diferente. O 'felizes para sempre' não é o final do nosso livro, é apenas o título do primeiro capítulo de uma saga épica e infinita que construiremos dia após dia."
+            },
+            {
+                title: "Declaração 45: Meus Melhores Dias",
+                text: "Todos os meus melhores dias incluem você. Até mesmo os dias difíceis são amenizados pelo simples fato de que, no fim da noite, é com você que eu vou conversar. Você é o filtro que transforma os tons cinzas da vida em um espetáculo de luzes brilhantes."
+            },
+            {
+                title: "Declaração 46: Escolhas",
+                text: "A vida é feita de bilhões de escolhas, mas escolher você foi a coisa mais fácil e natural que eu já fiz. Não exigiu esforço, apenas um abandono maravilhoso à força que nos puxava um para o outro. Foi a escolha que definiu o resto da minha eternidade."
+            },
+            {
+                title: "Declaração 47: Sua Luz Interna",
+                text: "Você tem um brilho natural que ilumina os lugares por onde passa. Não é apenas beleza física; é a sua essência, sua energia, a maneira como você trata as pessoas. Eu me apaixono todos os dias por essa mulher bondosa e iluminada que você é."
+            },
+            {
+                title: "Declaração 48: Gravando na Alma",
+                text: "Se houver uma vida após esta, eu garantirei que meu espírito grave cada memória nossa para levar junto. Para que, na próxima existência, eu não perca tempo e te encontre mais rápido. Nosso amor é grande demais para caber em uma única vida."
+            },
+            {
+                title: "Declaração 49: Preparando para a Eternidade",
+                text: "Estamos chegando ao fim destas páginas, mas nunca ao fim do nosso amor. Esta não é apenas uma carta de amor, é uma aliança feita de palavras. É a documentação da minha entrega absoluta a você, minha Valeria. O universo é testemunha de nós dois."
+            },
+            {
+                title: "Declaração 50: O Infinito é Apenas o Começo",
+                text: "Cinquenta declarações e sinto que mal comecei a explicar o que sinto. Valeria, você é minha vida, minha futura esposa, meu universo inteiro. Que o cosmos nos abençoe, que o tempo seja generoso e que nosso amor ecoe pela eternidade. Eu te amo, hoje, amanhã e para sempre."
+            }
+        ];
+
+        /* ==========================================
+           LÓGICA DO LIVRO E INTERFACE
+           ========================================== */
+        let currentPage = 0;
+        const totalPages = declarations.length;
+
+        const titleEl = document.getElementById('title');
+        const contentEl = document.getElementById('content');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const indicator = document.getElementById('indicator');
+        const progress = document.getElementById('progress');
+        const bookContainer = document.getElementById('book');
+
+        function updatePage(index, direction) {
+            // Efeito de transição de saída
+            contentEl.classList.remove('fade-in');
+            contentEl.classList.add('fade-out');
+            titleEl.style.opacity = 0;
+
+            setTimeout(() => {
+                // Atualiza conteúdo
+                titleEl.textContent = declarations[index].title;
+                contentEl.textContent = declarations[index].text;
+
+                // Efeito de transição de entrada
+                contentEl.classList.remove('fade-out');
+                contentEl.classList.add('fade-in');
+                titleEl.style.opacity = 0.8;
+
+                // Atualiza UI
+                indicator.textContent = `${index + 1} / ${totalPages}`;
+                progress.style.width = `${((index + 1) / totalPages) * 100}%`;
+
+                // Controle de botões
+                btnPrev.disabled = index === 0;
+                if(index === totalPages - 1) {
+                    btnNext.textContent = "Infinito ♥";
+                    btnNext.disabled = true;
+                } else {
+                    btnNext.innerHTML = "Avançar &#8594;";
+                    btnNext.disabled = false;
+                }
+            }, 300); // tempo que bate com a animação CSS
+        }
+
+        function createParticles(x, y) {
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Posição randomizada ao redor do clique
+                const size = Math.random() * 4 + 2;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${x + (Math.random() - 0.5) * 40}px`;
+                particle.style.top = `${y + (Math.random() - 0.5) * 40}px`;
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.remove();
+                }, 1000);
+            }
+        }
+
+        btnNext.addEventListener('click', (e) => {
+            if (currentPage < totalPages - 1) {
+                currentPage++;
+                updatePage(currentPage, 'next');
+                createParticles(e.clientX, e.clientY);
+            }
+        });
+
+        btnPrev.addEventListener('click', (e) => {
+            if (currentPage > 0) {
+                currentPage--;
+                updatePage(currentPage, 'prev');
+                createParticles(e.clientX, e.clientY);
+            }
+        });
+
+        // Inicializar livro
+        updatePage(0, 'none');
+
+        /*
+==========================================
+           LÓGICA DO RELÓGIO CÓSMICO
+========================================== */
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('pt-BR');
+            document.getElementById('cosmic-clock').textContent = `Tempo no universo: ${timeString}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        /* ==========================================
+           ENGINE DO UNIVERSO (CANVAS)
+           ========================================== */
+        const canvas = document.getElementById('cosmic-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let stars = [];
+        let planets = [];
+        let shootingStars = [];
+        let nebulas = [];
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initUniverse();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        class Star {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.radius = Math.random() * 1.5;
+                this.baseAlpha = Math.random() * 0.5 + 0.1;
+                this.alpha = this.baseAlpha;
+                this.alphaChange = (Math.random() * 0.02) - 0.01;
+                this.speedX = (Math.random() - 0.5) * 0.1;
+                this.speedY = (Math.random() - 0.5) * 0.1;
+                this.color = Math.random() > 0.8 ? '#a18cd1' : (Math.random() > 0.5 ? '#4facfe' : '#ffffff');
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // Efeito de brilho (pulso)
+                this.alpha += this.alphaChange;
+                if (this.alpha <= 0.1 || this.alpha >= this.baseAlpha + 0.3) {
+                    this.alphaChange = -this.alphaChange;
+                }
+
+                // Warp edges
+                if (this.x < 0) this.x = width;
+                if (this.x > width) this.x = 0;
+                if (this.y < 0) this.y = height;
+                if (this.y > height) this.y = 0;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = Math.max(0, Math.min(1, this.alpha));
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        class Nebula {
+            constructor(x, y, radius, r, g, b) {
+                this.x = x;
+                this.y = y;
+                this.radius = radius;
+                this.r = r;
+                this.g = g;
+                this.b = b;
+                this.alpha = Math.random() * 0.15 + 0.05;
+            }
+            draw() {
+                const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius);
+                gradient.addColorStop(0, `rgba(${this.r}, ${this.g}, ${this.b}, ${this.alpha})`);
+                gradient.addColorStop(1, `rgba(${this.r}, ${this.g}, ${this.b}, 0)`);
+                
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                
+                ctx.globalCompositeOperation = "lighter";
+                ctx.fill();
+                ctx.globalCompositeOperation = "source-over"; // reset
+            }
+        }
+
+        class Planet {
+            constructor(x, y, radius, color1, color2, speed) {
+                this.x = x;
+                this.y = y;
+                this.radius = radius;
+                this.color1 = color1;
+                this.color2 = color2;
+                this.speed = speed;
+            }
+            update() {
+                this.x -= this.speed;
+                // Loop planet smoothly
+                if (this.x + this.radius < -100) {
+                    this.x = width + this.radius + 100;
+                    this.y = Math.random() * height;
+                }
+            }
+            draw() {
+                // Sombra do planeta / Efeito 3D
+                const gradient = ctx.createRadialGradient(
+                    this.x - this.radius * 0.3, this.y - this.radius * 0.3, this.radius * 0.1,
+                    this.x, this.y, this.radius
+                );
+                gradient.addColorStop(0, this.color1);
+                gradient.addColorStop(0.8, this.color2);
+                gradient.addColorStop(1, '#000000'); // Shadow edge
+
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                
+                // Aura leve do planeta
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius + 5, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,255,255,0.02)`;
+                ctx.fill();
+            }
+        }
+
+        class ShootingStar {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * width * 1.5;
+                this.y = 0;
+                this.length = Math.random() * 80 + 20;
+                this.speed = Math.random() * 10 + 5;
+                this.angle = Math.PI / 4 + (Math.random() * 0.2 - 0.1); // ~45 graus
+                this.opacity = 1;
+                this.active = false;
+                
+                // Pequena chance de iniciar ativa
+                if(Math.random() > 0.98) {
+                    this.active = true;
+                }
+            }
+            update() {
+                if (!this.active) {
+                    if (Math.random() > 0.995) { // Spawn rate
+                        this.reset();
+                        this.active = true;
+                    }
+                    return;
+                }
+
+                this.x -= Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed;
+                this.opacity -= 0.015;
+
+                if (this.opacity <= 0 || this.y > height || this.x < 0) {
+                    this.active = false;
+                }
+            }
+            draw() {
+                if (!this.active) return;
+                
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x + Math.cos(this.angle) * this.length, this.y - Math.sin(this.angle) * this.length);
+                
+                const gradient = ctx.createLinearGradient(this.x, this.y, this.x + Math.cos(this.angle) * this.length, this.y - Math.sin(this.angle) * this.length);
+                gradient.addColorStop(0, `rgba(255, 255, 255, ${this.opacity})`);
+                gradient.addColorStop(1, `rgba(255, 255, 255, 0)`);
+                
+                ctx.strokeStyle = gradient;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+
+        function initUniverse() {
+            stars = [];
+            planets = [];
+            shootingStars = [];
+            nebulas = [];
+
+            // Criar estrelas
+            const starCount = (width * height) / 1500; // densidade responsiva
+            for (let i = 0; i < starCount; i++) {
+                stars.push(new Star());
+            }
+
+            // Criar nebulosas de fundo (grandes manchas de cor)
+            nebulas.push(new Nebula(width * 0.2, height * 0.3, width * 0.4, 79, 172, 254)); // Azul
+            nebulas.push(new Nebula(width * 0.8, height * 0.7, width * 0.5, 161, 140, 209)); // Roxo
+            nebulas.push(new Nebula(width * 0.5, height * 0.5, width * 0.6, 20, 25, 45)); // Dark core
+
+            // Criar planetas
+            // Planeta gigante ao fundo
+            planets.push(new Planet(width * 0.85, height * 0.2, 120, '#2a0845', '#6441A5', 0.05));
+            // Planeta menor mais rapido
+            planets.push(new Planet(width * 0.1, height * 0.8, 40, '#4facfe', '#00f2fe', 0.15));
+            // Planeta distante avermelhado/dourado
+            planets.push(new Planet(width * 0.6, height * 0.9, 15, '#e8d08d', '#8a6e3c', 0.02));
+
+            // Estrelas cadentes
+            for (let i = 0; i < 3; i++) {
+                shootingStars.push(new ShootingStar());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Renderizar Nebulosas (estáticas/pulso lento, sem update)
+            nebulas.forEach(n => n.draw());
+
+            // Renderizar Estrelas lentas
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+
+            // Renderizar Planetas (Parallax)
+            planets.forEach(planet => {
+                planet.update();
+                planet.draw();
+            });
+
+            // Renderizar Estrelas cadentes
+            shootingStars.forEach(ss => {
+                ss.update();
+                ss.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        // Iniciar
+        resizeCanvas();
+        animate();
+
+    </script>
+</body>
+</html>
